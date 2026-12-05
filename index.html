@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b35">
+<title>Mon carnet de travail</title>
+<style>
+:root{--green:#173b35;--mint:#e7f2ee;--bg:#f4f7f6;--ink:#172522;--muted:#65736f;--line:#dce5e1;--red:#b42318;--blue:#175cd3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:28px}
+header{background:var(--green);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+h1{font-size:22px;margin:0 0 4px}.sub{font-size:13px;color:#d2e7df}.balance{margin-top:18px;font-size:13px;color:#d2e7df}.big{font-size:30px;font-weight:750;margin-top:2px}
+main{max-width:720px;margin:auto;padding:14px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.card small{color:var(--muted)}.card strong{display:block;font-size:20px;margin-top:5px}.green{color:#16804a}.red{color:var(--red)}
+nav{display:flex;gap:7px;margin:12px 0 14px}nav button{flex:1;padding:11px 5px;border-radius:12px;border:1px solid var(--line);background:white;color:var(--ink);font-weight:650}nav button.active{background:var(--green);color:white;border-color:var(--green)}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6d1;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.radio{display:flex;gap:18px;padding:8px 0}.radio label{margin:0;font-weight:500}
+button.primary{width:100%;padding:13px;border:0;border-radius:12px;background:var(--green);color:white;font-weight:700;font-size:16px;margin-top:16px}
+button.secondary{padding:9px 12px;border:1px solid var(--line);background:white;border-radius:10px;font-weight:600}
+button.danger{color:var(--red);border-color:#f0c9c5}
+.entry{padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entrytop{display:flex;justify-content:space-between;gap:8px;font-weight:700}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:var(--mint);color:var(--green)}.details{font-size:13px;color:var(--muted);line-height:1.7;margin-top:7px}
+.metric{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:25px 8px}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#17324d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet Transport">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+
+</head>
+<body>
+<header>
+  <h1>🚐 Mon carnet de travail</h1>
+  <div class="sub">Pointage • Recettes • Dépenses • Crédits</div>
+  <div class="balance">SOLDE DISPONIBLE</div>
+  <div class="big" id="balance">0 DA</div>
+</header>
+<main>
+ <section class="cards">
+  <div class="card"><small>Recettes</small><strong class="green" id="sumIn">0 DA</strong></div>
+  <div class="card"><small>Dépenses</small><strong class="red" id="sumOut">0 DA</strong></div>
+  <div class="card"><small>Crédit restant</small><strong id="sumCredit">0 DA</strong></div>
+  <div class="card"><small>Jours travaillés</small><strong id="sumDays">0</strong></div>
+ </section>
+ <nav>
+  <button class="active" data-tab="form">Saisie</button><button data-tab="history">Historique</button><button data-tab="report">Bilan</button>
+ </nav>
+ <section id="form" class="panel">
+  <h2 id="formTitle">Nouvelle journée</h2>
+  <form id="entryForm">
+   <label for="date">Date</label><input id="date" type="date" required>
+   <label>Pointage</label><div class="radio">
+    <label><input type="radio" name="status" value="Travaillé" checked> Travaillé</label>
+    <label><input type="radio" name="status" value="Repos"> Repos</label>
+   </div>
+   <div class="row"><div><label for="income">Recettes (DA)</label><input id="income" type="number" min="0" step="1" placeholder="0"></div><div><label for="expense">Dépenses (DA)</label><input id="expense" type="number" min="0" step="1" placeholder="0"></div></div>
+   <div class="row"><div><label for="credit">Crédit accordé (DA)</label><input id="credit" type="number" min="0" step="1" placeholder="0"></div><div><label for="paid">Crédit récupéré (DA)</label><input id="paid" type="number" min="0" step="1" placeholder="0"></div></div>
+   <label for="note">Client, trajet ou remarque</label><textarea id="note" placeholder="Ajouter une remarque..."></textarea>
+   <button class="primary" type="submit" id="saveBtn">Enregistrer la journée</button>
+   <button class="secondary hidden" type="button" id="cancelEdit" style="width:100%;margin-top:8px">Annuler la modification</button>
+  </form>
+ </section>
+ <section id="history" class="panel hidden">
+  <h2>Historique des journées</h2>
+  <label for="historyMonth">Filtrer par mois</label><input type="month" id="historyMonth">
+  <div id="entries"></div>
+ </section>
+ <section id="report" class="panel hidden">
+  <h2>Bilan</h2>
+  <label for="reportMonth">Mois du bilan</label><input type="month" id="reportMonth">
+  <div id="reportData"></div>
+  <div class="actions"><button class="secondary" id="exportBtn">Exporter mes données</button><button class="secondary" id="importBtn">Importer une sauvegarde</button><input class="hidden" id="importFile" type="file" accept="application/json"></div>
+  <p class="hint">Tes données sont enregistrées sur ce téléphone dans le navigateur. Exporte régulièrement une sauvegarde pour éviter toute perte si tu effaces les données du navigateur ou changes de téléphone.</p>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='carnet_transport_v1';
+let entries=[];let editing=null;
+const money=n=>(Number(n)||0).toLocaleString('fr-FR')+' DA';
+const num=id=>Math.max(0,Number($(id).value)||0);
+function load(){try{entries=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(entries))entries=[]}catch{entries=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function totals(list){return list.reduce((a,e)=>{a.in+=e.income;a.out+=e.expense;a.credit+=e.credit;a.paid+=e.paid;if(e.status==='Travaillé')a.days++;return a},{in:0,out:0,credit:0,paid:0,days:0})}
+function render(){
+ const t=totals(entries);$('balance').textContent=money(t.in-t.out-t.credit+t.paid);$('sumIn').textContent=money(t.in);$('sumOut').textContent=money(t.out);$('sumCredit').textContent=money(t.credit-t.paid);$('sumDays').textContent=t.days;
+ const month=$('historyMonth').value;let list=[...entries].sort((a,b)=>b.date.localeCompare(a.date));if(month)list=list.filter(e=>e.date.startsWith(month));
+ $('entries').innerHTML=list.length?list.map(e=>`<article class="entry"><div class="entrytop"><span>${e.date}</span><span class="pill">${e.status}</span></div><div class="details">Recettes : ${money(e.income)} · Dépenses : ${money(e.expense)}<br>Crédit accordé : ${money(e.credit)} · Récupéré : ${money(e.paid)}<br><b>Solde du jour : ${money(e.income-e.expense-e.credit+e.paid)}</b>${e.note?'<br>'+escapeHtml(e.note):''}</div><div class="actions"><button class="secondary" onclick="editEntry('${e.id}')">Modifier</button><button class="secondary danger" onclick="deleteEntry('${e.id}')">Supprimer</button></div></article>`).join(''):'<div class="empty">Aucune journée enregistrée.</div>';
+ const m=$('reportMonth').value;const r=totals(m?entries.filter(e=>e.date.startsWith(m)):entries);
+ $('reportData').innerHTML=`<div class="metric"><span>Jours travaillés</span><b>${r.days}</b></div><div class="metric"><span>Recettes</span><b>${money(r.in)}</b></div><div class="metric"><span>Dépenses</span><b>${money(r.out)}</b></div><div class="metric"><span>Crédits accordés</span><b>${money(r.credit)}</b></div><div class="metric"><span>Crédits récupérés</span><b>${money(r.paid)}</b></div><div class="metric"><span>Crédit restant</span><b>${money(r.credit-r.paid)}</b></div><div class="metric"><b>Solde de la période</b><b class="green">${money(r.in-r.out-r.credit+r.paid)}</b></div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('entryForm').addEventListener('submit',ev=>{ev.preventDefault();const e={id:editing||String(Date.now()),date:$('date').value,status:document.querySelector('input[name=status]:checked').value,income:num('income'),expense:num('expense'),credit:num('credit'),paid:num('paid'),note:$('note').value.trim()};if(!e.date)return;const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.push(e);resetForm();save();document.querySelector('[data-tab="history"]').click()});
+function resetForm(){editing=null;$('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('formTitle').textContent='Nouvelle journée';$('saveBtn').textContent='Enregistrer la journée';$('cancelEdit').classList.add('hidden')}
+window.editEntry=id=>{const e=entries.find(x=>x.id===id);if(!e)return;editing=id;$('date').value=e.date;$('income').value=e.income;$('expense').value=e.expense;$('credit').value=e.credit;$('paid').value=e.paid;$('note').value=e.note;document.querySelector(`input[name=status][value="${e.status}"]`).checked=true;$('formTitle').textContent='Modifier la journée';$('saveBtn').textContent='Enregistrer les modifications';$('cancelEdit').classList.remove('hidden');document.querySelector('[data-tab="form"]').click();window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteEntry=id=>{if(confirm('Supprimer cette journée ?')){entries=entries.filter(x=>x.id!==id);save()}};
+$('cancelEdit').onclick=resetForm;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['form','history','report'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
+$('historyMonth').onchange=render;$('reportMonth').onchange=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(entries,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde-carnet-transport.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(e=>e.date&&typeof e.income==='number'))throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){entries=data;save();alert('Sauvegarde importée.')}}catch{alert('Fichier de sauvegarde invalide.')}ev.target.value=''};
+load();$('date').value=new Date().toISOString().slice(0,10);$('historyMonth').value=new Date().toISOString().slice(0,7);$('reportMonth').value=new Date().toISOString().slice(0,7);render();
+</script>
+</body></html>
